@@ -1,6 +1,6 @@
 /* Perennis Fons Holdings. Ratios: green #0F3C35 on cream #F7F1E5 10.87, gold #CAA24B on green 5.11, white on green 12.22, #4F5F59 on cream 6.00. */
-.co { background: #f7f1e5; color: #17221f; min-height: 100vh; }
-.co h1, .co h2, .co h3 { font-family: var(--font-serif), Georgia, serif; font-weight: 600; color: #0f3c35; line-height: 1.1; margin: 0; text-wrap: balance; }
+.co { --gold: #caa24b; background: #f7f1e5; color: #17221f; min-height: 100vh; }
+.co h1, .co h2, .co h3 { text-transform: none; letter-spacing: normal; font-family: var(--font-serif), Georgia, serif; font-weight: 600; color: #0f3c35; line-height: 1.1; margin: 0; text-wrap: balance; }
 .co .muted { color: #4f5f59; }
 .co .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .co .stack { display: flex; flex-direction: column; gap: 16px; }
@@ -20,3 +20,6 @@
 .co .footer-sub { color: #caa24b; font-size: 0.875rem; letter-spacing: 0.3em; }
 .co .footer-latin { font-family: var(--font-serif), serif; font-style: italic; color: #caa24b; }
 .co :focus-visible { outline: 3px solid #caa24b; outline-offset: 2px; }
+
+.co .card { color: #17221f; }
+.co a:hover { color: #0f3c35; }

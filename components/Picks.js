@@ -1,5 +1,5 @@
 import CopyButton from "@/components/CopyButton";
-import { Icon, Meter, TeamForm } from "@/components/ui";
+import { Icon, Meter, Ring, TeamForm } from "@/components/ui";
 import { kickoffTime } from "@/lib/dates";
 import { chanceTogether } from "@/lib/picks";
 
@@ -12,57 +12,69 @@ function odds(value) {
   return number > 0 ? number.toFixed(2) : "-";
 }
 
+// A pick: the chance ring on the left; league, teams with form, and the
+// selection with its price on the right.
 export function PickCard({ pick }) {
-  const chance = pick.probability * 100;
   return (
-    <article className="card pick-card">
-      <div className="pick-meta">
-        <p className="small muted">{pick.league}, {kickoffTime(pick.kickoff_utc)}</p>
-        <p className="small muted">{pick.group}</p>
-      </div>
+    <article className="pc">
       <div>
-        <h3 className="pick-match">{pick.home_team} vs {pick.away_team}</h3>
-        <p className="pick-name">{pick.selection}</p>
+        <Ring chance={pick.probability * 100} />
+        {pick.min_odds != null && <p className="pc-min num">Min {odds(pick.min_odds)}</p>}
       </div>
-      <div className="pick-numbers">
-        <div className="stack" style={{ gap: 8 }}>
-          <p className="big" style={{ fontSize: "3rem" }}>
-            {pct(pick.probability)}<span style={{ fontSize: "1.5rem" }}>%</span>
-          </p>
-          <Meter chance={chance} />
-          <p className="small muted">chance of winning</p>
+      <div style={{ minWidth: 0 }}>
+        <header className="pc-top">
+          <span className="pc-league">{pick.league}</span>
+          <time className="pc-time num" dateTime={pick.kickoff_utc || undefined}>{kickoffTime(pick.kickoff_utc)}</time>
+        </header>
+        <div className="pc-teams">
+          <TeamLine name={pick.home_team} form={pick.home_form} />
+          <TeamLine name={pick.away_team} form={pick.away_form} />
+          {pick.home_extra && pick.away_extra && (
+            <p className="pc-extra num">
+              Average score, last 5: <span className="nowrap">{pick.home_extra.replace(" avg", "")}</span> and{" "}
+              <span className="nowrap">{pick.away_extra.replace(" avg", "")}</span>
+            </p>
+          )}
         </div>
-        <div className="stub">
-          <p className="big" style={{ fontSize: "2rem" }}>{odds(pick.odds)}</p>
-          <p className="small muted">{pick.bookmaker}</p>
-          {pick.min_odds != null && <p className="small muted num">Min {odds(pick.min_odds)}</p>}
+        <div className="pc-pick">
+          <div style={{ minWidth: 0 }}>
+            <p className="pc-market">{pick.group}</p>
+            <p className="pc-sel">{pick.selection}</p>
+          </div>
+          <div className="pc-price">
+            <span className="pc-odds num">{odds(pick.odds)}</span>
+            <span className="pc-book">{pick.bookmaker}</span>
+          </div>
         </div>
       </div>
-      {(pick.home_form || pick.away_form) && (
-        <div className="form-row">
-          <TeamForm value={pick.home_form} label={pick.home_team} />
-          <TeamForm value={pick.away_form} label={pick.away_team} />
-        </div>
-      )}
     </article>
+  );
+}
+
+function TeamLine({ name, form }) {
+  return (
+    <div className="pc-team">
+      <span className="pc-name">{name}</span>
+      <TeamForm value={form} label={name} hideLabel />
+    </div>
   );
 }
 
 function Leg({ leg }) {
   return (
     <li className="leg">
-      <div className="stack" style={{ gap: 4 }}>
-        <p className="big" style={{ fontSize: "1.75rem" }}>{pct(leg.probability)}%</p>
+      <div className="stack" style={{ gap: 6 }}>
+        <p className="big" style={{ fontSize: "1.5rem" }}>{pct(leg.probability)}%</p>
         <Meter chance={leg.probability * 100} />
       </div>
       <div style={{ minWidth: 0 }}>
         <p style={{ fontWeight: 600 }}>{leg.selection}</p>
-        <p className="small muted">
+        <p className="small muted">{leg.group ? `${leg.group}. ` : ""}
           {leg.home_team} vs {leg.away_team}, {kickoffTime(leg.kickoff_utc)}
         </p>
       </div>
       <div style={{ textAlign: "right" }}>
-        <p className="num" style={{ fontWeight: 600 }}>{odds(leg.odds)}</p>
+        <p className="big" style={{ fontSize: "1.5rem" }}>{odds(leg.odds)}</p>
         <p className="small muted">{leg.bookmaker}</p>
       </div>
     </li>
@@ -78,7 +90,7 @@ export function Slip({ board, accentFirst = false }) {
   return (
     <section className="card slip" aria-labelledby={`slip-${board.key}`}>
       <div className="slip-legs">
-        <h2 id={`slip-${board.key}`} style={{ fontSize: "2.25rem" }}>{board.title}</h2>
+        <h2 id={`slip-${board.key}`} style={{ fontSize: "1.75rem" }}>{board.title}</h2>
         <p className="small muted">{board.note}</p>
         <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
           {legs.map((leg) => <Leg key={leg.key} leg={leg} />)}
@@ -86,7 +98,7 @@ export function Slip({ board, accentFirst = false }) {
       </div>
       <div className="slip-stub">
         <p className="small muted">All {legs.length} together</p>
-        <p className="big" style={{ fontSize: "3.5rem" }}>{pct(together, 1)}%</p>
+        <p className="big" style={{ fontSize: "3rem" }}>{pct(together, 1)}%</p>
         <Meter chance={together * 100} />
         {board.codes.length > 0 ? (
           board.codes.map((code, index) => {
@@ -100,7 +112,7 @@ export function Slip({ board, accentFirst = false }) {
                 <div className="two-btns">
                   <CopyButton text={code.code} label="Copy" className="btn btn-line" />
                   <a
-                    className={`btn ${accentFirst && index === 0 ? "btn-accent" : "btn-brand"}`}
+                    className={`btn ${accentFirst && index === 0 ? "btn-accent" : "btn-line"}`}
                     href={code.url}
                     target="_blank"
                     rel="noopener noreferrer"

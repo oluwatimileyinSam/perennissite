@@ -49,12 +49,20 @@ export default async function PicksPage({ searchParams }) {
   return (
     <>
       <section className="dark">
-        <div className="wrap stack-l" style={{ paddingTop: 40, paddingBottom: 40 }}>
+        <div className="wrap stack" style={{ paddingTop: 32, paddingBottom: 32, gap: 24 }}>
           <div className="row-between">
             <div>
               <p className="muted">{early ? "Early picks. Final list at 07:45, Lagos time" : "Posted 07:45, Lagos time"}</p>
-              <h1>{prettyDate(date)}</h1>
+              <h1 style={{ fontSize: "clamp(2.25rem, 4.5vw, 3.25rem)", paddingTop: 4 }}>{prettyDate(date)}</h1>
             </div>
+            <div className="tab-pair">
+            <nav aria-label="Sport" className="segmented">
+              {["football", "basketball"].map((s) => (
+                <Link key={s} href={href({ ...keep, sport: s, market: "" })} aria-current={s === sport ? "page" : undefined}>
+                  {s === "football" ? "Football" : "Basketball"}
+                </Link>
+              ))}
+            </nav>
             <nav aria-label="Day" className="segmented">
               {DAYS.map((d) => (
                 <Link key={d.key} href={href({ ...keep, day: d.key })} aria-current={d.key === day.key ? "page" : undefined}>
@@ -62,6 +70,7 @@ export default async function PicksPage({ searchParams }) {
                 </Link>
               ))}
             </nav>
+            </div>
           </div>
           <div className="num" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 24, borderTop: "1px solid var(--brand-line)", paddingTop: 24 }}>
             <Figure value={data.daily.length} label={`${sport} picks`} />
@@ -69,13 +78,6 @@ export default async function PicksPage({ searchParams }) {
             <Figure value={first ? kickoffTime(first) : "-"} label={sport === "basketball" ? "first tip-off" : "first kickoff"} />
             <Figure value={boards.length} label="slips" />
           </div>
-          <nav aria-label="Sport" className="segmented" style={{ alignSelf: "flex-start" }}>
-            {["football", "basketball"].map((s) => (
-              <Link key={s} href={href({ ...keep, sport: s, market: "" })} aria-current={s === sport ? "page" : undefined}>
-                {s === "football" ? "Football" : "Basketball"}
-              </Link>
-            ))}
-          </nav>
         </div>
       </section>
 
@@ -158,7 +160,7 @@ export default async function PicksPage({ searchParams }) {
 function Figure({ value, label }) {
   return (
     <div>
-      <p className="big" style={{ fontSize: "3rem" }}>{value}</p>
+      <p className="big" style={{ fontSize: "2.25rem" }}>{value}</p>
       <p className="small muted">{label}</p>
     </div>
   );

@@ -27,27 +27,44 @@ export default async function AccountPage({ searchParams }) {
   const waiting = payments.some((p) => p.status === "submitted");
   const active = isActive(member);
   const telegram = safeTelegram(settings.telegram_url);
+  const daysLeft = member.paid_until
+    ? Math.max(0, Math.ceil((new Date(`${member.paid_until}T23:59:59+01:00`) - Date.now()) / 86400000))
+    : null;
   const status = member.role === "admin" ? "Admin" : waiting && !active ? "Waiting for approval" : STATUS[member.status];
 
   return (
     <div className="wrap page-top stack-l">
-      <h1 style={{ fontSize: "3.5rem" }}>Your account</h1>
+      <div className="row-between">
+        <h1 style={{ fontSize: "3rem" }}>Your account</h1>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          {active ? (
+            <Link className="btn btn-accent" href="/picks">See today&apos;s picks</Link>
+          ) : (
+            <Link className="btn btn-accent" href="/plans">Choose a plan</Link>
+          )}
+          {active && member.role !== "admin" && <Link className="btn btn-line" href="/plans">Extend</Link>}
+          <form action={logOut}><button className="btn btn-line" type="submit">Log out</button></form>
+        </div>
+      </div>
       <Notice params={params} />
-      <div className="num" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
-        <div className="card"><p className="small muted">Membership</p><p className="big" style={{ fontSize: "2rem" }}>{status}</p></div>
-        <div className="card"><p className="small muted">Plan</p><p className="big" style={{ fontSize: "2rem" }}>{active ? PLANS[member.plan]?.short || "Both" : "-"}</p></div>
-        <div className="card"><p className="small muted">Access until</p><p className="big" style={{ fontSize: "2rem" }}>{member.role === "admin" ? "-" : member.paid_until || "-"}</p></div>
-        <div className="card"><p className="small muted">Signed in as</p><p style={{ fontWeight: 600, wordBreak: "break-all" }}>{member.email}</p></div>
-      </div>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        {active ? (
-          <Link className="btn btn-accent" href="/picks">See today&apos;s picks</Link>
-        ) : (
-          <Link className="btn btn-accent" href="/plans">Choose a plan</Link>
-        )}
-        {active && member.role !== "admin" && <Link className="btn btn-line" href="/plans">Extend your plan</Link>}
-        <form action={logOut}><button className="btn btn-line" type="submit">Log out</button></form>
-      </div>
+      <dl className="pass num" style={{ margin: 0 }}>
+        <div>
+          <dt>Membership</dt>
+          <dd><span className={`status-dot${active ? "" : " off"}`} aria-hidden="true" />{status}</dd>
+        </div>
+        <div>
+          <dt>Plan</dt>
+          <dd>{member.role === "admin" ? "Full access" : active ? PLANS[member.plan]?.name || "Football and basketball" : "None yet"}</dd>
+        </div>
+        <div>
+          <dt>{member.role === "admin" ? "Access" : "Access until"}</dt>
+          <dd>{member.role === "admin" ? "No end date" : member.paid_until ? `${member.paid_until}${daysLeft != null ? `, ${daysLeft} day${daysLeft === 1 ? "" : "s"} left` : ""}` : "Not started"}</dd>
+        </div>
+        <div>
+          <dt>Signed in as</dt>
+          <dd className="pass-email">{String(member.email).replace("@", "@\u200b")}</dd>
+        </div>
+      </dl>
 
       <section className="split" style={{ gap: 32 }}>
         <div className="stack">

@@ -146,10 +146,10 @@ async function Members({ search }) {
                   {row.role !== "admin" && (
                     <form action={extendMember} style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <input type="hidden" name="user_id" value={row.user_id} />
-                      <select name="plan" defaultValue={row.plan || "both"} aria-label="Plan" style={{ minHeight: 44, borderRadius: 6, border: "1px solid var(--line-strong)" }}>
+                      <select name="plan" defaultValue={row.plan || "both"} aria-label="Plan" className="admin-input" style={{ width: "auto", minHeight: 44 }}>
                         {PLAN_ORDER.map((key) => <option key={key} value={key}>{PLANS[key].short}</option>)}
                       </select>
-                      <input name="days" type="number" min={1} max={400} defaultValue={30} aria-label="Days" style={{ width: 72, minHeight: 44, borderRadius: 6, border: "1px solid var(--line-strong)", padding: "0 8px" }} />
+                      <input name="days" type="number" min={1} max={400} defaultValue={30} aria-label="Days" className="admin-input" style={{ width: 80, minHeight: 44 }} />
                       <SubmitButton className="btn btn-brand btn-small" pending="Adding…">Add</SubmitButton>
                     </form>
                   )}
