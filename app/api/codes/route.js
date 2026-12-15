@@ -26,7 +26,8 @@ export async function POST(request) {
 
   const date = lagosToday();
   const data = sport === "basketball" ? await basketballDay(date) : await footballDay(date);
-  const boards = data.boards.filter((board) => board.legs.length >= 2 && !board.codes.length);
-  const booked = boards.length ? await ensureCodes(date, sport, boards) : 0;
-  return NextResponse.json({ booked, missing: boards.length });
+  const boards = data.boards.filter((board) => board.legs.length >= 2
+    && Math.max(0, ...board.codes.map((c) => c.legs)) < board.legs.length);
+  const result = boards.length ? await ensureCodes(date, sport, boards) : { booked: 0, problems: [] };
+  return NextResponse.json({ ...result, missing: boards.length });
 }

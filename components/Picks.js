@@ -264,18 +264,19 @@ export function SlipTable({ board, accentFirst = false }) {
         {code ? (
           <div className="code-row">
             <span className="small muted">
-              SportyBet code{code.legs < legs.length ? ` (${code.legs} of the ${legs.length}: SportyBet doesn't offer the rest)` : ""}
+              {code.bookmaker || "SportyBet"} code
+              {code.legs < legs.length ? ` (${code.legs} of the ${legs.length}: ${code.bookmaker || "SportyBet"} doesn't offer the rest)` : ""}
             </span>
             <b className="code-value">{code.code}</b>
             <span className="code-btns">
               <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
               <a className={`btn btn-small ${accentFirst ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
-                <Icon name="out" />SportyBet
+                <Icon name="out" />{code.bookmaker || "SportyBet"}
               </a>
             </span>
           </div>
         ) : (
-          <p className="small muted">{board.codeNote || "No SportyBet code for this slip yet."}</p>
+          <p className="small muted">{board.codeNote || "No booking code for this slip yet."}</p>
         )}
       </footer>
     </section>

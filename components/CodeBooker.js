@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 
 // Asks the server to book SportyBet codes for today's slips that have
 // none, then reloads the page so the codes show.
-export default function CodeBooker({ sport }) {
+export default function CodeBooker({ sport, quiet = false }) {
   const router = useRouter();
   const [state, setState] = useState("working");
+  const [problems, setProblems] = useState([]);
 
   useEffect(() => {
     let stopped = false;
@@ -23,6 +24,7 @@ export default function CodeBooker({ sport }) {
           setState("done");
           router.refresh();
         } else {
+          setProblems(result.problems || []);
           setState("none");
         }
       })
@@ -32,12 +34,20 @@ export default function CodeBooker({ sport }) {
     };
   }, [sport, router]);
 
-  if (state === "done") return null;
+  // Slips that already show a code: improve them silently.
+  if (state === "done" || quiet) return null;
   return (
-    <p className="small muted" role="status" aria-live="polite">
-      {state === "working"
-        ? "Getting SportyBet codes for these slips. This takes a few seconds."
-        : "SportyBet didn't give a code right now. Reload the page in a few minutes to try again."}
-    </p>
+    <div className="small muted" role="status" aria-live="polite">
+      <p>
+        {state === "working"
+          ? "Getting booking codes for these slips. This takes a few seconds."
+          : "No booking code could be made right now. Reload the page in about 10 minutes to try again."}
+      </p>
+      {problems.length > 0 && (
+        <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+          {problems.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+    </div>
   );
 }

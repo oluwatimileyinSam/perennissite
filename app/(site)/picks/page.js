@@ -154,11 +154,14 @@ export default async function PicksPage({ searchParams }) {
               <div>
                 <h2 id="slips">Build your slip</h2>
                 <p className="small muted measure">
-                  Each slip shows the chance that all its legs win together. Every leg you add lowers it. SportyBet
-                  prices can differ from ours, and a leg SportyBet doesn&apos;t offer is left out of its code.
+                  Each slip shows the chance that all its legs win together. Every leg you add lowers it. Codes come from
+                  SportyBet, or football.com when SportyBet can&apos;t make one. Where they don&apos;t have our exact line, the code uses their
+                  nearest line that is the same bet or easier, never harder. Their prices can differ from ours, and a leg they don&apos;t offer is left out of the code.
                 </p>
               </div>
-              {!early && boards.some((board) => !board.codes.length) && <CodeBooker sport={sport} />}
+              {!early && boards.some((board) => Math.max(0, ...board.codes.map((c) => c.legs)) < board.legs.length) && (
+                <CodeBooker sport={sport} quiet={boards.every((board) => board.codes.length > 0)} />
+              )}
               {boards.map((board, i) => <SlipTable key={board.key} board={board} accentFirst={i === 0} />)}
             </section>
           )}
