@@ -189,38 +189,56 @@ export function PickTable({ picks }) {
   );
 }
 
-// A slip as a table of legs, with the chance they all win and its codes.
+// Chance that the best k options all win, for the ladder under a slip.
+function ladder(legs) {
+  const steps = [3, 5, 8].filter((k) => k < legs.length).map((k) => ({ label: `Top ${k}`, legs: k }));
+  steps.push({ label: `All ${legs.length}`, legs: legs.length });
+  return steps.map((step) => ({ ...step, chance: chanceTogether(legs.slice(0, step.legs)) }));
+}
+
+// A slip as the PDF shows it: "pick your own" options, best chance first,
+// each with both teams' form, then the chance ladder and the booking codes.
 export function SlipTable({ board, accentFirst = false }) {
-  const legs = board.legs;
-  const together = chanceTogether(legs);
+  const legs = [...board.legs].sort((a, b) => b.probability - a.probability);
+  const steps = ladder(legs);
+  // One code per slip: the one holding the most legs.
+  const code = board.codes.reduce((best, c) => (!best || c.legs > best.legs ? c : best), null);
   return (
     <section className="slip-t" aria-labelledby={`slip-${board.key}`}>
       <header className="slip-head">
         <div>
-          <h3 id={`slip-${board.key}`}>{board.title}</h3>
-          <p className="small muted">{board.note}</p>
-        </div>
-        <div className="slip-together num">
-          <span className="small muted">All {legs.length} together</span>
-          <b>{pct(together, 1)}%</b>
+          <h3 id={`slip-${board.key}`}>{board.title}: pick your own</h3>
+          <p className="small muted measure">
+            {/best chance first/i.test(board.note || "") ? "" : `${board.note} `}
+            {legs.length} options, one per match, best chance first. Pick the ones you like.
+            Fewer legs means a better chance the slip lands. Only add a leg if the bookmaker pays at least Min.
+          </p>
         </div>
       </header>
       <table className="rt rt-legs num">
         <thead>
           <tr>
-            <th scope="col" style={{ width: 72 }}>Time</th>
-            <th scope="col">Pick</th>
+            <th scope="col" style={{ width: 40 }}>#</th>
+            <th scope="col" style={{ width: 64 }}>Time</th>
+            <th scope="col">Match, form and pick</th>
             <th scope="col" style={{ width: 150 }}>Chance</th>
-            <th scope="col" className="r" style={{ width: 110 }}>Odds</th>
+            <th scope="col" className="r" style={{ width: 90 }}>Odds</th>
+            <th scope="col" className="r" style={{ width: 64 }}>Min</th>
           </tr>
         </thead>
         <tbody>
-          {legs.map((leg) => (
+          {legs.map((leg, i) => (
             <tr key={leg.key}>
+              <td className="rt-num">{i + 1}</td>
               <td className="rt-time">{kickoffTime(leg.kickoff_utc)}</td>
               <td>
                 <span className="rt-sel">{leg.selection}</span>
-                <span className="rt-market">{leg.home_team} vs {leg.away_team}{leg.group ? `, ${leg.group.toLowerCase()}` : ""}</span>
+                <span className="rt-market">{leg.group}</span>
+                <span className="rt-leg-teams">
+                  <span className="rt-team">{leg.home_team} <TeamForm value={leg.home_form} label={leg.home_team} hideLabel /></span>
+                  <span className="rt-vs">vs</span>
+                  <span className="rt-team">{leg.away_team} <TeamForm value={leg.away_form} label={leg.away_team} hideLabel /></span>
+                </span>
               </td>
               <td>
                 <span className="rt-chance"><b>{pct(leg.probability)}%</b><Meter chance={leg.probability * 100} /></span>
@@ -229,29 +247,35 @@ export function SlipTable({ board, accentFirst = false }) {
                 <b className="rt-odds">{odds(leg.odds)}</b>
                 <span className="rt-book">{leg.bookmaker}</span>
               </td>
+              <td className="r rt-min"><span className="rt-label">Min </span>{leg.min_odds != null ? odds(leg.min_odds) : "-"}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <dl className="ladder num">
+        {steps.map((step) => (
+          <div key={step.label}>
+            <dd>{pct(step.chance, 1)}%</dd>
+            <dt>{step.label} together</dt>
+          </div>
+        ))}
+      </dl>
       <footer className="slip-codes">
-        {board.codes.length > 0 ? (
-          board.codes.map((code, index) => (
-            <div className="code-row" key={code.code}>
-              <span className="small muted">
-                SportyBet code, {code.legs >= legs.length ? `all ${code.legs} legs` : `top ${code.legs} legs`},
-                together {pct(chanceTogether(legs.slice(0, code.legs)), 1)}%
-              </span>
-              <b className="code-value">{code.code}</b>
-              <span className="code-btns">
-                <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
-                <a className={`btn btn-small ${accentFirst && index === 0 ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
-                  <Icon name="out" />Open SportyBet
-                </a>
-              </span>
-            </div>
-          ))
+        {code ? (
+          <div className="code-row">
+            <span className="small muted">
+              SportyBet code{code.legs < legs.length ? ` (${code.legs} of the ${legs.length}: SportyBet doesn't offer the rest)` : ""}
+            </span>
+            <b className="code-value">{code.code}</b>
+            <span className="code-btns">
+              <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
+              <a className={`btn btn-small ${accentFirst ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="out" />SportyBet
+              </a>
+            </span>
+          </div>
         ) : (
-          <p className="small muted">{board.codeNote || "No booking code for this slip."}</p>
+          <p className="small muted">{board.codeNote || "No booking code for this slip yet. Codes are booked at 07:45 with the morning list."}</p>
         )}
       </footer>
     </section>
