@@ -89,28 +89,3 @@ export function Pct({ value, digits = 0, unitSize }) {
     </>
   );
 }
-
-// Chance as a ring: the filled arc is the chance of winning.
-export function Ring({ chance, size = 88, stroke = 7 }) {
-  const value = Math.max(0, Math.min(100, Number(chance) || 0));
-  const radius = (size - stroke) / 2;
-  const length = 2 * Math.PI * radius;
-  return (
-    <div className="ring" style={{ width: size, height: size }} role="img" aria-label={`${Math.round(value)}% chance`}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="ring-track" cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke} />
-        <circle
-          className="ring-fill"
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={`${((length * value) / 100).toFixed(1)} ${length.toFixed(1)}`}
-        />
-      </svg>
-      <b style={{ fontSize: size * 0.3 }}>{Math.round(value)}<small>%</small></b>
-    </div>
-  );
-}

@@ -1,17 +1,17 @@
-import { Anton, Fira_Sans } from "next/font/google";
+import { Barlow_Condensed, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-// Anton: tall scoreboard numerals for chances, odds and headings.
-// Fira Sans: clear at small sizes, with even-width figures for tables.
-const display = Anton({
+// Barlow Condensed reads like a scoreboard and keeps long fixture names on
+// one line. IBM Plex Sans is built for data and lines up odds in columns.
+const display = Barlow_Condensed({
   subsets: ["latin", "latin-ext"],
-  weight: ["400"],
+  weight: ["600"],
   display: "swap",
   variable: "--font-display",
 });
-const body = Fira_Sans({
+const body = IBM_Plex_Sans({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "600"],
   display: "swap",
   variable: "--font-body",
 });
@@ -29,7 +29,7 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: "#07152B" };
+export const viewport = { themeColor: "#0E1B2E" };
 
 export default function RootLayout({ children }) {
   return (

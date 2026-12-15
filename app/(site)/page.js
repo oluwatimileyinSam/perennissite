@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 const PITCH = (
   <svg className="hero-pitch" aria-hidden="true" width="100%" height="100%" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice">
-    <g fill="none" stroke="#13294A" strokeWidth="2">
+    <g fill="none" stroke="#1B2E4F" strokeWidth="2">
       <rect x="40" y="40" width="1120" height="560" />
       <line x1="600" y1="40" x2="600" y2="600" />
       <circle cx="600" cy="320" r="92" />
@@ -43,7 +43,7 @@ export default async function HomePage() {
         {PITCH}
         <div className="wrap hero-body split" style={{ alignItems: "center", gap: 64 }}>
           <div className="stack-l">
-            <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)" }}>
+            <h1 style={{ fontSize: "clamp(3rem, 6.5vw, 5.25rem)" }}>
               Every pick comes with its chance. Every result stays on the record.
             </h1>
             <p className="muted measure" style={{ fontSize: "1.1875rem" }}>
@@ -55,7 +55,7 @@ export default async function HomePage() {
               {active ? (
                 <Link className="btn btn-sky" href="/picks">See today&apos;s picks</Link>
               ) : (
-                <Link className="btn btn-brand" href="/plans">See plans and prices</Link>
+                <Link className="btn btn-sky" href="/plans">See plans and prices</Link>
               )}
               <Link className="link-strong" href="/results">Check the full record</Link>
             </div>
@@ -103,7 +103,7 @@ export default async function HomePage() {
       </section>
 
       <div>
-        <section style={{ background: "var(--surface)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
+        <section style={{ background: "var(--surface)" }}>
           <div className="wrap stat-strip num">
             <Stat value={all.settled} label="picks settled since launch" />
             <Stat value={all.winRate == null ? "-" : `${Math.round(all.winRate * 100)}%`} label="of them won" />
@@ -150,11 +150,11 @@ export default async function HomePage() {
         </section>
 
         <section className="wrap section">
-          <div className="card-l split" style={{ alignItems: "center" }}>
+          <div className="dark split" style={{ borderRadius: 14, padding: "clamp(24px, 5vw, 56px)", alignItems: "center" }}>
             <div className="stack">
               <h2>Football, basketball, or both</h2>
               <p className="muted">Pay by USDT or bank transfer. Your picks open as soon as we confirm the payment.</p>
-              <Link className="btn btn-brand" href="/plans" style={{ alignSelf: "flex-start" }}>Choose a plan</Link>
+              <Link className="btn btn-sky" href="/plans" style={{ alignSelf: "flex-start" }}>Choose a plan</Link>
             </div>
             <div className="num">
               {PLAN_ORDER.map((key, i) => {

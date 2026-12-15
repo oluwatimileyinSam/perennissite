@@ -27,7 +27,7 @@ export default async function PlansPage({ searchParams }) {
           <ol className="num" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
             {["Choose football, basketball or both", "Pay by USDT or bank transfer", "We confirm it and your picks open"].map((text, i) => (
               <li key={text} style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                <span className="big" style={{ fontSize: "2rem", color: "var(--text-muted)", width: 28 }}>{i + 1}</span>
+                <span className="big" style={{ fontSize: "2rem", color: "var(--accent-on-brand)", width: 28 }}>{i + 1}</span>
                 <span>{text}</span>
               </li>
             ))}
