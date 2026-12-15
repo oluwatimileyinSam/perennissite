@@ -8,7 +8,8 @@ function pct(value, digits = 0) {
 }
 
 function odds(value) {
-  return Number(value).toFixed(2);
+  const number = Number(value);
+  return number > 0 ? number.toFixed(2) : "-";
 }
 
 export function PickCard({ pick }) {

@@ -79,7 +79,7 @@ export default async function HomePage() {
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontWeight: 600 }}>{row.selection}</p>
                         <p className="small muted">
-                          {row.home_team} vs {row.away_team}, {Number(row.odds).toFixed(2)} {row.bookmaker}
+                          {row.home_team} vs {row.away_team}{Number(row.odds) > 0 ? `, ${Number(row.odds).toFixed(2)} ${row.bookmaker || ""}` : ", no price posted"}
                         </p>
                       </div>
                       <p className={`res-on-brand ${row.status}`}>
