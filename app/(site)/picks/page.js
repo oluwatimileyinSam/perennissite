@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AutoSelect from "@/components/AutoSelect";
+import CodeBooker from "@/components/CodeBooker";
 import { PickTable, SlipTable } from "@/components/Picks";
 import { Icon } from "@/components/ui";
 import { requireActive } from "@/lib/auth";
@@ -157,6 +158,7 @@ export default async function PicksPage({ searchParams }) {
                   prices can differ from ours, and a leg SportyBet doesn&apos;t offer is left out of its code.
                 </p>
               </div>
+              {!early && boards.some((board) => !board.codes.length) && <CodeBooker sport={sport} />}
               {boards.map((board, i) => <SlipTable key={board.key} board={board} accentFirst={i === 0} />)}
             </section>
           )}

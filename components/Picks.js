@@ -275,7 +275,7 @@ export function SlipTable({ board, accentFirst = false }) {
             </span>
           </div>
         ) : (
-          <p className="small muted">{board.codeNote || "No booking code for this slip yet. Codes are booked at 07:45 with the morning list."}</p>
+          <p className="small muted">{board.codeNote || "No SportyBet code for this slip yet."}</p>
         )}
       </footer>
     </section>
