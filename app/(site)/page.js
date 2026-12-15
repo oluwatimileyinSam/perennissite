@@ -43,7 +43,7 @@ export default async function HomePage() {
         {PITCH}
         <div className="wrap hero-body split" style={{ alignItems: "center", gap: 64 }}>
           <div className="stack-l">
-            <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)" }}>
+            <h1>
               Every pick comes with its chance. Every result stays on the record.
             </h1>
             <p className="muted measure" style={{ fontSize: "1.1875rem" }}>
@@ -62,7 +62,7 @@ export default async function HomePage() {
           </div>
           <section className="panel-dark" aria-labelledby="yd">
             <div className="row-between">
-              <h2 id="yd" style={{ fontSize: "1.75rem" }}>Yesterday, settled</h2>
+              <h2 id="yd">Yesterday, settled</h2>
               <p className="small muted">{shortDate(yesterday)}</p>
             </div>
             {yRows.length ? (
@@ -71,7 +71,7 @@ export default async function HomePage() {
                   {yRows.map((row) => (
                     <div className="board-row" key={row.key}>
                       <div className="stack" style={{ gap: 6 }}>
-                        <p className="big" style={{ fontSize: "2.5rem" }}>
+                        <p className="big" style={{ fontSize: "2.25rem" }}>
                           {Math.round(row.probability * 100)}<span style={{ fontSize: "1.25rem" }}>%</span>
                         </p>
                         <Meter chance={row.probability * 100} />
@@ -182,7 +182,7 @@ export default async function HomePage() {
 function Stat({ value, label }) {
   return (
     <div className="stack" style={{ gap: 4 }}>
-      <p className="big" style={{ fontSize: "3.5rem" }}>{value}</p>
+      <p className="big" style={{ fontSize: "2.25rem" }}>{value}</p>
       <p className="small muted">{label}</p>
     </div>
   );

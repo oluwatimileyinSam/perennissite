@@ -11,8 +11,8 @@ export default function NotFound() {
       <main id="main" className="wrap page-top" style={{ minHeight: "50vh" }}>
         <div className="split" style={{ alignItems: "center" }}>
           <div className="stack-l">
-            <p className="big" style={{ fontSize: "clamp(6rem, 18vw, 11rem)", color: "var(--line-strong)" }}>404</p>
-            <h1 style={{ fontSize: "3rem" }}>This page isn&apos;t on the slip</h1>
+            <p className="big" style={{ fontSize: "clamp(4rem, 12vw, 6rem)", color: "var(--line-strong)" }}>404</p>
+            <h1>This page isn&apos;t on the slip</h1>
             <p className="muted measure">The link may be old or mistyped. Here&apos;s where you can go instead.</p>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
               <Link className="btn btn-accent" href="/picks">See today&apos;s picks</Link>

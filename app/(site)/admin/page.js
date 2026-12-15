@@ -33,7 +33,7 @@ export default async function AdminPage({ searchParams }) {
 
   return (
     <div className="wrap page-top stack-l">
-      <h1 style={{ fontSize: "3.5rem" }}>Admin</h1>
+      <h1>Admin</h1>
       <Notice params={params} />
       <div className="num" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16 }}>
         <Figure value={counts.waiting} label="payments waiting" />
@@ -55,7 +55,7 @@ export default async function AdminPage({ searchParams }) {
 function Figure({ value, label }) {
   return (
     <div className="card">
-      <p className="big" style={{ fontSize: "2.5rem" }}>{value}</p>
+      <p className="big" style={{ fontSize: "2.25rem" }}>{value}</p>
       <p className="small muted">{label}</p>
     </div>
   );

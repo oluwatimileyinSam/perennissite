@@ -14,7 +14,7 @@ export default async function SignupPage({ searchParams }) {
   return (
     <div className="wrap">
       <div className="card-l auth-box form-stack">
-        <h1 style={{ fontSize: "3rem" }}>Create your account</h1>
+        <h1>Create your account</h1>
         <p className="muted">Step 1 of 3. Next you choose a plan and pay, then we confirm it.</p>
         <Notice params={params} />
         <form action={signUp} className="form-stack">

@@ -90,7 +90,7 @@ export function Slip({ board, accentFirst = false }) {
   return (
     <section className="card slip" aria-labelledby={`slip-${board.key}`}>
       <div className="slip-legs">
-        <h2 id={`slip-${board.key}`} style={{ fontSize: "1.75rem" }}>{board.title}</h2>
+        <h2 id={`slip-${board.key}`}>{board.title}</h2>
         <p className="small muted">{board.note}</p>
         <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
           {legs.map((leg) => <Leg key={leg.key} leg={leg} />)}
@@ -98,7 +98,7 @@ export function Slip({ board, accentFirst = false }) {
       </div>
       <div className="slip-stub">
         <p className="small muted">All {legs.length} together</p>
-        <p className="big" style={{ fontSize: "3rem" }}>{pct(together, 1)}%</p>
+        <p className="big" style={{ fontSize: "2.25rem" }}>{pct(together, 1)}%</p>
         <Meter chance={together * 100} />
         {board.codes.length > 0 ? (
           board.codes.map((code, index) => {
@@ -129,6 +129,131 @@ export function Slip({ board, accentFirst = false }) {
           </p>
         )}
       </div>
+    </section>
+  );
+}
+
+// Picks as the PDF lays them out: a shaded row per match (time, teams,
+// league, form), then the pick row (selection, chance, odds, min).
+export function PickTable({ picks }) {
+  return (
+    <div className="rt-wrap">
+      <table className="rt num">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: 72 }}>Time</th>
+            <th scope="col">Match and pick</th>
+            <th scope="col" style={{ width: 150 }}>Chance</th>
+            <th scope="col" className="r" style={{ width: 110 }}>Odds</th>
+            <th scope="col" className="r" style={{ width: 70 }}>Min</th>
+          </tr>
+        </thead>
+        {picks.map((pick) => (
+          <tbody key={pick.key}>
+            <tr className="rt-match">
+              <td className="rt-time">{kickoffTime(pick.kickoff_utc)}</td>
+              <td colSpan={4}>
+                <span className="rt-teams">
+                  <span className="rt-team">{pick.home_team} <TeamForm value={pick.home_form} label={pick.home_team} hideLabel /></span>
+                  <span className="rt-vs">vs</span>
+                  <span className="rt-team">{pick.away_team} <TeamForm value={pick.away_form} label={pick.away_team} hideLabel /></span>
+                </span>
+                <span className="rt-league">{pick.league}</span>
+              </td>
+            </tr>
+            <tr className="rt-pick">
+              <td className="rt-gap" aria-hidden="true" />
+              <td>
+                <span className="rt-sel">{pick.selection}</span>
+                <span className="rt-market">{pick.group}</span>
+              </td>
+              <td>
+                <span className="rt-chance">
+                  <b>{pct(pick.probability)}%</b>
+                  <Meter chance={pick.probability * 100} />
+                </span>
+              </td>
+              <td className="r">
+                <b className="rt-odds">{odds(pick.odds)}</b>
+                <span className="rt-book">{pick.bookmaker}</span>
+              </td>
+              <td className="r rt-min"><span className="rt-label">Min </span>{pick.min_odds != null ? odds(pick.min_odds) : "-"}</td>
+            </tr>
+          </tbody>
+        ))}
+      </table>
+      {picks.some((p) => p.home_form || p.away_form) && (
+        <p className="small muted" style={{ padding: "10px 16px 12px", borderTop: "1px solid var(--line)" }}>Dots show each team&apos;s last five results, newest first: green won, red lost.</p>
+      )}
+    </div>
+  );
+}
+
+// A slip as a table of legs, with the chance they all win and its codes.
+export function SlipTable({ board, accentFirst = false }) {
+  const legs = board.legs;
+  const together = chanceTogether(legs);
+  return (
+    <section className="slip-t" aria-labelledby={`slip-${board.key}`}>
+      <header className="slip-head">
+        <div>
+          <h3 id={`slip-${board.key}`}>{board.title}</h3>
+          <p className="small muted">{board.note}</p>
+        </div>
+        <div className="slip-together num">
+          <span className="small muted">All {legs.length} together</span>
+          <b>{pct(together, 1)}%</b>
+        </div>
+      </header>
+      <table className="rt rt-legs num">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: 72 }}>Time</th>
+            <th scope="col">Pick</th>
+            <th scope="col" style={{ width: 150 }}>Chance</th>
+            <th scope="col" className="r" style={{ width: 110 }}>Odds</th>
+          </tr>
+        </thead>
+        <tbody>
+          {legs.map((leg) => (
+            <tr key={leg.key}>
+              <td className="rt-time">{kickoffTime(leg.kickoff_utc)}</td>
+              <td>
+                <span className="rt-sel">{leg.selection}</span>
+                <span className="rt-market">{leg.home_team} vs {leg.away_team}{leg.group ? `, ${leg.group.toLowerCase()}` : ""}</span>
+              </td>
+              <td>
+                <span className="rt-chance"><b>{pct(leg.probability)}%</b><Meter chance={leg.probability * 100} /></span>
+              </td>
+              <td className="r">
+                <b className="rt-odds">{odds(leg.odds)}</b>
+                <span className="rt-book">{leg.bookmaker}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <footer className="slip-codes">
+        {board.codes.length > 0 ? (
+          board.codes.map((code, index) => (
+            <div className="code-row" key={code.code}>
+              <span className="small muted">
+                SportyBet code, {code.legs >= legs.length ? `all ${code.legs} legs` : `top ${code.legs} legs`},
+                together {pct(chanceTogether(legs.slice(0, code.legs)), 1)}%
+              </span>
+              <b className="code-value">{code.code}</b>
+              <span className="code-btns">
+                <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
+                <a className={`btn btn-small ${accentFirst && index === 0 ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
+                  <Icon name="out" />Open SportyBet
+                </a>
+              </span>
+            </div>
+          ))
+        ) : (
+          <p className="small muted">{board.codeNote || "No booking code for this slip."}</p>
+        )}
+      </footer>
     </section>
   );
 }

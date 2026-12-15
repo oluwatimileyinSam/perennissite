@@ -34,7 +34,7 @@ export default async function PayPage({ searchParams }) {
       <div className="row-between">
         <div className="stack" style={{ gap: 8 }}>
           <Link href="/plans" className="small">Back to plans</Link>
-          <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 3.5rem)" }}>Pay for {PLANS[plan].short.toLowerCase()}</h1>
+          <h1>Pay for {PLANS[plan].short.toLowerCase()}</h1>
         </div>
         {hasUsdt && hasBank && (
           <nav aria-label="How to pay" className="segmented segmented-light">
@@ -56,7 +56,7 @@ export default async function PayPage({ searchParams }) {
               <>
                 <div className="stack" style={{ gap: 6 }}>
                   <p className="small muted">Send exactly</p>
-                  <p className="big" style={{ fontSize: "3rem" }}>{usdt}</p>
+                  <p className="big" style={{ fontSize: "2.25rem" }}>{usdt}</p>
                 </div>
                 <div className="stack" style={{ background: "var(--bg)", borderRadius: 8, padding: 20, gap: 12 }}>
                   <p className="small muted">To this {settings.usdt_network} address</p>
@@ -76,7 +76,7 @@ export default async function PayPage({ searchParams }) {
               <>
                 <div className="stack" style={{ gap: 6 }}>
                   <p className="small muted">Transfer exactly</p>
-                  <p className="big" style={{ fontSize: "3rem" }}>{ngn}</p>
+                  <p className="big" style={{ fontSize: "2.25rem" }}>{ngn}</p>
                 </div>
                 <dl className="dl num">
                   <dt>Bank</dt><dd>{settings.bank_name}</dd>

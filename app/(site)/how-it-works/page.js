@@ -48,7 +48,7 @@ export default function HowItWorksPage() {
           </div>
           <div className="card stack" style={{ gap: 8 }}>
             <p className="small muted">Example</p>
-            <p className="big" style={{ fontSize: "3rem" }}>80<span style={{ fontSize: "1.5rem" }}>%</span></p>
+            <p className="big" style={{ fontSize: "2.25rem" }}>80<span style={{ fontSize: "1.5rem" }}>%</span></p>
             <Meter chance={80} />
             <p className="muted">An 80% pick is expected to lose about one time in five. Over many picks, the results page shows whether that held.</p>
           </div>
@@ -77,7 +77,7 @@ function Step({ icon, title, when, children }) {
       <span className="step-icon"><Icon name={icon} size={26} /></span>
       <div className="stack" style={{ gap: 4 }}>
         <p className="small muted">{when}</p>
-        <h2 style={{ fontSize: "1.75rem" }}>{title}</h2>
+        <h2>{title}</h2>
         <p className="muted">{children}</p>
       </div>
     </li>

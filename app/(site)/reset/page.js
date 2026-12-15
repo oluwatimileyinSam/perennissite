@@ -11,7 +11,7 @@ export default async function ResetPage({ searchParams }) {
   return (
     <div className="wrap">
       <div className="card-l auth-box form-stack">
-        <h1 style={{ fontSize: "3rem" }}>Choose a new password</h1>
+        <h1>Choose a new password</h1>
         <Notice params={params} />
         <form action={setNewPassword} className="form-stack">
           <label className="field">New password<input type="password" name="password" autoComplete="new-password" minLength={8} required /></label>

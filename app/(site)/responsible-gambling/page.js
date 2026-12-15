@@ -30,7 +30,7 @@ export default function ResponsibleGamblingPage() {
           <p>If any of these sound familiar, talk to someone. Help is free and confidential.</p>
         </div>
         <section className="card stack" aria-labelledby="help">
-          <h2 id="help" style={{ fontSize: "2rem" }}>Where to get help</h2>
+          <h2 id="help">Where to get help</h2>
           <div>
             <p style={{ fontWeight: 600 }}>ARGN Nigeria gambling helpline</p>
             <p className="muted">Free national helpline for anyone harmed by gambling in Nigeria.</p>

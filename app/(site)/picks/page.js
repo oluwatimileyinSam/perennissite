@@ -1,6 +1,6 @@
 import Link from "next/link";
 import AutoSelect from "@/components/AutoSelect";
-import { PickCard, Slip } from "@/components/Picks";
+import { PickTable, SlipTable } from "@/components/Picks";
 import { Icon } from "@/components/ui";
 import { requireActive } from "@/lib/auth";
 import { kickoffTime, lagosToday, prettyDate, shiftDate } from "@/lib/dates";
@@ -46,16 +46,21 @@ export default async function PicksPage({ searchParams }) {
   const early = day.shift > 0;
   if (early) boards.forEach((board) => { board.codeNote = "Codes are booked on the final list at 07:45."; });
 
+  const sportName = sport === "basketball" ? "basketball" : "football";
+  const timeWord = sport === "basketball" ? "tip-off" : "kickoff";
+
   return (
-    <>
-      <section className="dark">
-        <div className="wrap stack" style={{ paddingTop: 32, paddingBottom: 32, gap: 24 }}>
-          <div className="row-between">
-            <div>
-              <p className="muted">{early ? "Early picks. Final list at 07:45, Lagos time" : "Posted 07:45, Lagos time"}</p>
-              <h1 style={{ fontSize: "clamp(2.25rem, 4.5vw, 3.25rem)", paddingTop: 4 }}>{prettyDate(date)}</h1>
-            </div>
-            <div className="tab-pair">
+    <div className="wrap page-top stack-l report">
+      <header className="stack" style={{ gap: 20 }}>
+        <div className="row-between">
+          <div>
+            <h1>Daily {sportName} picks</h1>
+            <p className="muted" style={{ paddingTop: 6 }}>
+              {prettyDate(date)}. Times are Lagos time (WAT).{" "}
+              {early ? "Early list. The final list posts at 07:45." : "Posted at 07:45."}
+            </p>
+          </div>
+          <div className="tab-pair">
             <nav aria-label="Sport" className="segmented">
               {["football", "basketball"].map((s) => (
                 <Link key={s} href={href({ ...keep, sport: s, market: "" })} aria-current={s === sport ? "page" : undefined}>
@@ -70,98 +75,102 @@ export default async function PicksPage({ searchParams }) {
                 </Link>
               ))}
             </nav>
-            </div>
-          </div>
-          <div className="num" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 24, borderTop: "1px solid var(--brand-line)", paddingTop: 24 }}>
-            <Figure value={data.daily.length} label={`${sport} picks`} />
-            <Figure value={avg == null ? "-" : `${(avg * 100).toFixed(1)}%`} label="average chance" />
-            <Figure value={first ? kickoffTime(first) : "-"} label={sport === "basketball" ? "first tip-off" : "first kickoff"} />
-            <Figure value={boards.length} label="slips" />
           </div>
         </div>
-      </section>
+        <dl className="kpi num">
+          <Figure value={data.daily.length} label="Picks" />
+          <Figure value={avg == null ? "-" : `${(avg * 100).toFixed(1)}%`} label="Average chance" />
+          <Figure value={first ? kickoffTime(first) : "-"} label={`First ${timeWord}`} />
+          <Figure value={boards.length} label="Slips" />
+        </dl>
+      </header>
 
-      <div className="wrap page-top stack-l">
-        {!hasSport ? (
-          <div className="empty stack">
-            <h2 style={{ fontSize: "2rem" }}>{sport === "football" ? "Football" : "Basketball"} isn&apos;t in your plan</h2>
-            <p className="muted">Your plan covers {allowed.join(" and ")}. Switch to Both on the Plans page to see every pick.</p>
-            <Link className="btn btn-brand" href="/plans" style={{ alignSelf: "flex-start" }}>See plans</Link>
-          </div>
-        ) : (
-          <>
-            {early && (
-              <p className="notice-early">
-                <Icon name="info" size={20} />
-                <span>
-                  These are early picks for tomorrow. At 07:45 tomorrow the bot checks each one again with fresh odds,
-                  injuries and lineups. Some may change or be removed, so take the final list before you bet.
-                </span>
-              </p>
-            )}
-            <section className="stack" aria-labelledby="daily">
-              <div className="row-between">
-                <div>
-                  <h2 id="daily">{early ? "Tomorrow's picks" : "Today's picks"}</h2>
-                  <p className="muted">One per match. 70% chance or better, real odds of 1.20 and up, as posted.</p>
-                </div>
-                {sport === "football" && (
-                  <form className="filters" method="get" action="/picks">
-                    <input type="hidden" name="sport" value={sport} />
-                    <input type="hidden" name="day" value={day.key} />
-                    <label className="field">Sort by
-                      <AutoSelect name="sort" defaultValue={sort}>
-                        {Object.entries(SORTS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                      </AutoSelect>
-                    </label>
-                    <label className="field">Market
-                      <AutoSelect name="market" defaultValue={market}>
-                        <option value="">All markets</option>
-                        {MARKET_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
-                      </AutoSelect>
-                    </label>
-                    <noscript><button className="btn btn-brand btn-small" type="submit">Apply</button></noscript>
-                  </form>
-                )}
-              </div>
-              {daily.length ? (
-                <div className="grid-cards">{daily.map((pick) => <PickCard key={pick.key} pick={pick} />)}</div>
-              ) : (
-                <div className="empty">
-                  <p className="muted">
-                    {market
-                      ? "No picks in this market. Choose All markets to see the rest."
-                      : sport === "basketball" && !data.daily.length
-                        ? "Basketball is coming soon. Picks show here as soon as the basketball model posts them."
-                        : early
-                          ? "Tomorrow's early picks go up after this morning's run. Check back later today."
-                          : "No picks met the rules for this day. Picks go up every morning at about 07:45."}
-                  </p>
-                </div>
-              )}
-            </section>
+      {!hasSport ? (
+        <div className="empty stack">
+          <h2>{sport === "football" ? "Football" : "Basketball"} isn&apos;t in your plan</h2>
+          <p className="muted">Your plan covers {allowed.join(" and ")}. Switch to Both on the Plans page to see every pick.</p>
+          <Link className="btn btn-brand" href="/plans" style={{ alignSelf: "flex-start" }}>See plans</Link>
+        </div>
+      ) : (
+        <>
+          {early && (
+            <p className="notice-early">
+              <Icon name="info" size={20} />
+              <span>
+                Early picks for tomorrow. At 07:45 the bot checks each one again with fresh odds, injuries and lineups.
+                Some may change or go, so take the final list before you bet.
+              </span>
+            </p>
+          )}
 
-            {boards.length > 0 && (
-              <section className="stack" aria-label="Slips">
-                <h2>Slips</h2>
-                {boards.map((board, i) => <Slip key={board.key} board={board} accentFirst={i === 0} />)}
-                <p className="small muted">
-                  SportyBet odds can differ from ours. A leg SportyBet doesn&apos;t offer is left out of its code.
+          <section className="stack" aria-labelledby="daily">
+            <div className="row-between">
+              <div>
+                <h2 id="daily">All picks by {timeWord}</h2>
+                <p className="small muted measure">
+                  One pick per match, 70% chance or better, odds of 1.20 and up. Odds are as posted, with the
+                  bookmaker named. Min is the lowest price worth taking: below it, skip the pick.
                 </p>
-              </section>
+              </div>
+              {sport === "football" && (
+                <form className="filters" method="get" action="/picks">
+                  <input type="hidden" name="sport" value={sport} />
+                  <input type="hidden" name="day" value={day.key} />
+                  <label className="field">Sort by
+                    <AutoSelect name="sort" defaultValue={sort}>
+                      {Object.entries(SORTS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                    </AutoSelect>
+                  </label>
+                  <label className="field">Market
+                    <AutoSelect name="market" defaultValue={market}>
+                      <option value="">All markets</option>
+                      {MARKET_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+                    </AutoSelect>
+                  </label>
+                  <noscript><button className="btn btn-brand btn-small" type="submit">Apply</button></noscript>
+                </form>
+              )}
+            </div>
+            {daily.length ? (
+              <PickTable picks={daily} />
+            ) : (
+              <div className="empty">
+                <p className="muted">
+                  {market
+                    ? "No picks in this market. Choose All markets to see the rest."
+                    : sport === "basketball" && !data.daily.length
+                      ? "Basketball is coming soon. Picks show here as soon as the basketball model posts them."
+                      : early
+                        ? "Tomorrow's early picks go up after this morning's run. Check back later today."
+                        : "No picks met the rules for this day. Picks go up every morning at about 07:45."}
+                </p>
+              </div>
             )}
-          </>
-        )}
-      </div>
-    </>
+          </section>
+
+          {boards.length > 0 && (
+            <section className="stack" aria-labelledby="slips">
+              <div>
+                <h2 id="slips">Build your slip</h2>
+                <p className="small muted measure">
+                  Each slip shows the chance that all its legs win together. Every leg you add lowers it. SportyBet
+                  prices can differ from ours, and a leg SportyBet doesn&apos;t offer is left out of its code.
+                </p>
+              </div>
+              {boards.map((board, i) => <SlipTable key={board.key} board={board} accentFirst={i === 0} />)}
+            </section>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
 function Figure({ value, label }) {
   return (
     <div>
-      <p className="big" style={{ fontSize: "2.25rem" }}>{value}</p>
-      <p className="small muted">{label}</p>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }

@@ -9,7 +9,7 @@ export default async function ForgotPage({ searchParams }) {
   return (
     <div className="wrap">
       <div className="card-l auth-box form-stack">
-        <h1 style={{ fontSize: "3rem" }}>Reset your password</h1>
+        <h1>Reset your password</h1>
         <p className="muted">We&apos;ll email you a link to choose a new one.</p>
         <Notice params={params} />
         <form action={sendReset} className="form-stack">

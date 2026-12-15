@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }) {
   return (
     <div className="wrap">
       <div className="card-l auth-box form-stack">
-        <h1 style={{ fontSize: "3rem" }}>Log in</h1>
+        <h1>Log in</h1>
         <Notice params={params} />
         <form action={logIn} className="form-stack">
           <input type="hidden" name="next" value={next} />

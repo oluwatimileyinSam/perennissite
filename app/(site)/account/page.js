@@ -35,7 +35,7 @@ export default async function AccountPage({ searchParams }) {
   return (
     <div className="wrap page-top stack-l">
       <div className="row-between">
-        <h1 style={{ fontSize: "3rem" }}>Your account</h1>
+        <h1>Your account</h1>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           {active ? (
             <Link className="btn btn-accent" href="/picks">See today&apos;s picks</Link>
@@ -68,7 +68,7 @@ export default async function AccountPage({ searchParams }) {
 
       <section className="split" style={{ gap: 32 }}>
         <div className="stack">
-          <h2 style={{ fontSize: "2.25rem" }}>Payments</h2>
+          <h2>Payments</h2>
           {payments.length ? (
             <div className="table-wrap">
               <table className="t" style={{ minWidth: 560 }}>
@@ -94,7 +94,7 @@ export default async function AccountPage({ searchParams }) {
           )}
         </div>
         <form action={setNewPassword} className="card form-stack">
-          <h2 style={{ fontSize: "2rem" }}>Change password</h2>
+          <h2>Change password</h2>
           <input type="hidden" name="from" value="account" />
           <label className="field">New password<input type="password" name="password" autoComplete="new-password" minLength={8} required /></label>
           <label className="field">Confirm new password<input type="password" name="confirm" autoComplete="new-password" minLength={8} required /></label>

@@ -45,17 +45,17 @@ export default async function ResultsPage({ searchParams }) {
           </div>
           <div className="panel-dark num" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
             <div style={{ gridColumn: "span 2" }}>
-              <p className="big" style={{ fontSize: "4.5rem" }}>
+              <p className="big" style={{ fontSize: "2.25rem" }}>
                 {all.winRate == null ? "-" : `${(all.winRate * 100).toFixed(1)}%`}
               </p>
               <p className="small muted">of {all.settled} settled picks won</p>
             </div>
             <div>
-              <p className="big" style={{ fontSize: "2.5rem", color: "var(--success-on-brand)" }}>{all.won}</p>
+              <p className="big" style={{ fontSize: "2.25rem", color: "var(--success-on-brand)" }}>{all.won}</p>
               <p className="small muted">won</p>
             </div>
             <div>
-              <p className="big" style={{ fontSize: "2.5rem", color: "var(--danger-on-brand)" }}>{all.lost}</p>
+              <p className="big" style={{ fontSize: "2.25rem", color: "var(--danger-on-brand)" }}>{all.lost}</p>
               <p className="small muted">lost</p>
             </div>
           </div>
@@ -84,11 +84,11 @@ export default async function ResultsPage({ searchParams }) {
 
         <section className="split" aria-label="By chance band">
           <div className="card-l stack">
-            <h2 style={{ fontSize: "2.25rem" }}>Chance we gave, against how often they won</h2>
+            <h2>Chance we gave, against how often they won</h2>
             {all.settled ? <Calibration bands={bands} /> : <p className="muted">This fills in as picks are settled.</p>}
           </div>
           <div className="stack">
-            <h2 style={{ fontSize: "2rem" }}>By chance band</h2>
+            <h2>By chance band</h2>
             <div className="table-wrap">
               <table className="t">
                 <thead>
