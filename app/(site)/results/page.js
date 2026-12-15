@@ -137,7 +137,7 @@ export default async function ResultsPage({ searchParams }) {
                 <tbody>
                   {listed.map((row) => (
                     <tr key={row.key}>
-                      <td>{shortDate(row.prediction_date)}</td>
+                      <td className="nowrap">{shortDate(row.prediction_date)}</td>
                       <td>{row.sport === "football" ? "Football" : "Basketball"}</td>
                       <td>
                         <p style={{ fontWeight: 600 }}>{row.home_team} vs {row.away_team}</p>
