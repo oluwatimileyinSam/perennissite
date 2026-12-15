@@ -97,7 +97,7 @@ export default async function PicksPage({ searchParams }) {
             <p className="notice-early">
               <Icon name="info" size={20} />
               <span>
-                Early picks for tomorrow. At 07:45 the bot checks each one again with fresh odds, injuries and lineups.
+                Early picks for tomorrow. At 07:45 each one is checked again with fresh odds, injuries and lineups.
                 Some may change or go, so take the final list before you bet.
               </span>
             </p>
@@ -139,7 +139,7 @@ export default async function PicksPage({ searchParams }) {
                   {market
                     ? "No picks in this market. Choose All markets to see the rest."
                     : sport === "basketball" && !data.daily.length
-                      ? "Basketball is coming soon. Picks show here as soon as the basketball model posts them."
+                      ? "No basketball picks for this day yet. Picks go up every morning at about 07:45."
                       : early
                         ? "Tomorrow's early picks go up after this morning's run. Check back later today."
                         : "No picks met the rules for this day. Picks go up every morning at about 07:45."}
