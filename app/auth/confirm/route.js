@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/auth";
 export async function GET(request) {
   const url = new URL(request.url);
   const base = process.env.SITE_URL || url.origin;
-  const next = safeNext(url.searchParams.get("next"), "/join");
+  const next = safeNext(url.searchParams.get("next"), "/plans");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
   const code = url.searchParams.get("code");

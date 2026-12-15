@@ -2,6 +2,8 @@
 const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
+  // Proof-of-payment uploads are up to 5 MB.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [
       {

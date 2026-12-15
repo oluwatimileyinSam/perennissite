@@ -4,8 +4,9 @@ import Footer from "@/components/Footer";
 export default function SiteLayout({ children }) {
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Header />
-      <main className="page">{children}</main>
+      <main id="main">{children}</main>
       <Footer />
     </>
   );

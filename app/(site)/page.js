@@ -1,100 +1,202 @@
 import Link from "next/link";
+import Calibration from "@/components/Calibration";
+import { Icon, Meter } from "@/components/ui";
 import { getMember, isActive } from "@/lib/auth";
 import { lagosToday, shiftDate, shortDate } from "@/lib/dates";
-import { pct } from "@/lib/markets";
-import { dayPickCount, settledResults, summarise } from "@/lib/picks";
-import { getSettings, money } from "@/lib/settings";
-import { PicksTable } from "@/components/PickTables";
+import { footballPickCount } from "@/lib/picks";
+import { byBand, settledRecord, summarise } from "@/lib/record";
+import { getSettings, money, resultsStart } from "@/lib/settings";
+import { PLANS, PLAN_ORDER, planPrice } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
+const PITCH = (
+  <svg className="hero-pitch" aria-hidden="true" width="100%" height="100%" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#1B2E4F" strokeWidth="2">
+      <rect x="40" y="40" width="1120" height="560" />
+      <line x1="600" y1="40" x2="600" y2="600" />
+      <circle cx="600" cy="320" r="92" />
+      <rect x="40" y="180" width="160" height="280" />
+      <rect x="1000" y="180" width="160" height="280" />
+    </g>
+  </svg>
+);
+
 export default async function HomePage() {
   const today = lagosToday();
-  const [member, rows, todayCount, settings] = await Promise.all([
+  const settings = await getSettings().catch(() => ({}));
+  const [member, record, todayCount] = await Promise.all([
     getMember().catch(() => null),
-    settledResults(today, 30).catch(() => []),
-    dayPickCount(today).catch(() => 0),
-    getSettings().catch(() => ({})),
+    settledRecord(today, { startDate: resultsStart(settings) }).catch(() => []),
+    footballPickCount(today).catch(() => 0),
   ]);
-  const month = summarise(rows);
+  const all = summarise(record);
+  const bands = byBand(record);
   const yesterday = shiftDate(today, -1);
-  const yesterdayRows = rows.filter((row) => row.prediction_date === yesterday && row.board_type === "daily_picks");
+  const yRows = record.filter((row) => row.prediction_date === yesterday).slice(0, 5);
+  const ySum = summarise(yRows);
   const active = isActive(member);
-  const price = money(settings.price_ngn, "NGN") || money(settings.price_usdt, "USDT");
 
   return (
     <>
-      <section className="hero">
-        <div className="wrap">
-          <div className="eyebrow">Perennis Prediction</div>
-          <h1>Football picks built on data, posted every morning.</h1>
-          <p>
-            Our model reads form, goals, injuries, rest days and the market, then posts only the picks
-            with a 70% chance or better. Every result is public.
-          </p>
-          <div className="hero-actions">
-            {active ? (
-              <Link href="/picks" className="btn btn-gold">Today&apos;s picks</Link>
-            ) : (
-              <Link href={member ? "/join" : "/signup"} className="btn btn-gold">Join now{price ? ` · ${price}` : ""}</Link>
-            )}
-            <Link href="/results" className="btn btn-outline" style={{ color: "#fff", borderColor: "#fff" }}>See the record</Link>
+      <section className="dark hero">
+        {PITCH}
+        <div className="wrap hero-body split" style={{ alignItems: "center", gap: 64 }}>
+          <div className="stack-l">
+            <h1 style={{ fontSize: "clamp(3rem, 6.5vw, 5.25rem)" }}>
+              Every pick comes with its chance. Every result stays on the record.
+            </h1>
+            <p className="muted measure" style={{ fontSize: "1.1875rem" }}>
+              Each morning our models rate the day&apos;s football and basketball fixtures and post only
+              what they give a 70% chance or better. You see the chance, the odds and the bookmaker
+              before you bet, and the result the next day, won or lost.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center" }}>
+              {active ? (
+                <Link className="btn btn-sky" href="/picks">See today&apos;s picks</Link>
+              ) : (
+                <Link className="btn btn-sky" href="/plans">See plans and prices</Link>
+              )}
+              <Link className="link-strong" href="/results">Check the full record</Link>
+            </div>
           </div>
+          <section className="panel-dark" aria-labelledby="yd">
+            <div className="row-between">
+              <h2 id="yd" style={{ fontSize: "1.75rem" }}>Yesterday, settled</h2>
+              <p className="small muted">{shortDate(yesterday)}</p>
+            </div>
+            {yRows.length ? (
+              <>
+                <div>
+                  {yRows.map((row) => (
+                    <div className="board-row" key={row.key}>
+                      <div className="stack" style={{ gap: 6 }}>
+                        <p className="big" style={{ fontSize: "2.5rem" }}>
+                          {Math.round(row.probability * 100)}<span style={{ fontSize: "1.25rem" }}>%</span>
+                        </p>
+                        <Meter chance={row.probability * 100} />
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <p style={{ fontWeight: 600 }}>{row.selection}</p>
+                        <p className="small muted">
+                          {row.home_team} vs {row.away_team}, {Number(row.odds).toFixed(2)} {row.bookmaker}
+                        </p>
+                      </div>
+                      <p className={`res-on-brand ${row.status}`}>
+                        <Icon name={row.status === "won" ? "check" : "cross"} />
+                        {row.status === "won" ? "Won" : "Lost"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="small muted" style={{ paddingTop: 16 }}>
+                  {ySum.won} won, {ySum.lost} lost. Free to view. Today&apos;s picks are for members.
+                </p>
+              </>
+            ) : (
+              <p className="muted" style={{ paddingTop: 16 }}>
+                No settled picks for yesterday yet. Results go up the morning after each match day.
+              </p>
+            )}
+          </section>
         </div>
       </section>
 
-      <div className="wrap section stack">
-        <div className="grid grid-4">
-          <div className="kpi"><div className="kpi-value">{todayCount}</div><div className="kpi-label">Picks today</div></div>
-          <div className="kpi"><div className="kpi-value">{month.settled}</div><div className="kpi-label">Picks settled, last 30 days</div></div>
-          <div className="kpi"><div className="kpi-value">{pct(month.winRate)}</div><div className="kpi-label">Hit rate, last 30 days</div></div>
-          <div className="kpi"><div className="kpi-value">07:45</div><div className="kpi-label">Picks posted daily (WAT)</div></div>
-        </div>
-
-        <section className="stack">
-          <div>
-            <h2 style={{ marginBottom: 2 }}>Yesterday&apos;s results</h2>
-            <p className="muted small">{shortDate(yesterday)}. Free to view.</p>
-          </div>
-          {yesterdayRows.length ? (
-            <PicksTable rows={yesterdayRows} showStatus />
-          ) : (
-            <div className="card"><p className="muted" style={{ margin: 0 }}>No settled picks for yesterday yet.</p></div>
-          )}
-        </section>
-
-        {!active && (
-          <section className="locked">
-            <div className="card blur" aria-hidden="true">
-              <h3>Today&apos;s picks</h3>
-              <p>Arsenal vs Chelsea · Over 1.5 · 84%</p>
-              <p>Napoli vs Lazio · Home or Draw · 81%</p>
-              <p>Ajax vs PSV · Both teams to score · 77%</p>
-            </div>
-            <div className="locked-overlay">
-              <div className="center stack" style={{ gap: 10 }}>
-                <b>{todayCount ? `${todayCount} picks are ready for today` : "Today's picks go up at 07:45 WAT"}</b>
-                <Link href={member ? "/join" : "/signup"} className="btn btn-green">Unlock with membership</Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        <section className="stack">
-          <h2>What members get</h2>
-          <div className="grid grid-3">
-            <div className="card"><h3>Daily picks</h3><p className="muted">One pick per match, 70% chance and up, with the odds and the minimum price worth taking.</p></div>
-            <div className="card"><h3>Value picks</h3><p className="muted">Bigger odds where our chance beats the bookmaker. Fewer wins, bigger pay-outs.</p></div>
-            <div className="card"><h3>SportyBet codes</h3><p className="muted">Load a booking code and the slip is built for you. You stake in your own account.</p></div>
+      <div>
+        <section style={{ background: "var(--surface)" }}>
+          <div className="wrap stat-strip num">
+            <Stat value={all.settled} label="picks settled since launch" />
+            <Stat value={all.winRate == null ? "-" : `${Math.round(all.winRate * 100)}%`} label="of them won" />
+            <Stat value={todayCount} label="football picks today" />
+            <Stat value="07:45" label="picks posted, Lagos time" />
           </div>
         </section>
 
-        <section className="steps" aria-label="How to join">
-          <div className="step"><b>Create your account</b><p className="small muted">Email and password. Takes a minute.</p></div>
-          <div className="step"><b>Pay by USDT or bank</b><p className="small muted">Then send us the reference.</p></div>
-          <div className="step"><b>Get approved</b><p className="small muted">Picks unlock as soon as we confirm.</p></div>
+        <section className="wrap section split" style={{ gap: 64 }}>
+          <div className="stack">
+            <h2>From fixture to pick, every morning</h2>
+            <p className="muted">The same steps run every day for every league we cover. Nothing is picked by hand.</p>
+            <Link className="link-strong" href="/how-it-works">Read how it works</Link>
+          </div>
+          <ol className="steps">
+            <Step icon="chart" when="Step 1, before the morning" title="The models rate every fixture">
+              Recent form, goals or points, injuries, rest days, and where the betting market sits.
+            </Step>
+            <Step icon="filter" when="Step 2, by 07:45 Lagos time" title="Only the strong picks get posted">
+              One pick per match, 70% chance or better, real odds of 1.20 and up, with the bookmaker named.
+            </Step>
+            <Step icon="settle" when="Step 3, the next morning" title="Every result goes on the record">
+              Settled from the final score, won or lost, and added to the public record.
+            </Step>
+          </ol>
+        </section>
+
+        <section className="wrap section split" style={{ alignItems: "center", gap: 64 }}>
+          <div className="stack">
+            <h2>Does a 75% pick really win three times in four?</h2>
+            <p className="muted">
+              Ask any tipster. Here the results page answers it for every chance band, from launch day,
+              straight from the database.
+            </p>
+            <Link className="link-strong" href="/results">See the record by chance band</Link>
+          </div>
+          <div className="card-l">
+            {all.settled ? (
+              <Calibration bands={bands} />
+            ) : (
+              <p className="muted">The chart fills in as picks are settled, starting from launch day.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="wrap section">
+          <div className="dark split" style={{ borderRadius: 14, padding: "clamp(24px, 5vw, 56px)", alignItems: "center" }}>
+            <div className="stack">
+              <h2>Football, basketball, or both</h2>
+              <p className="muted">Pay by USDT or bank transfer. Your picks open as soon as we confirm the payment.</p>
+              <Link className="btn btn-sky" href="/plans" style={{ alignSelf: "flex-start" }}>Choose a plan</Link>
+            </div>
+            <div className="num">
+              {PLAN_ORDER.map((key, i) => {
+                const price = money(planPrice(settings, key, "NGN"), "NGN") || money(planPrice(settings, key, "USDT"), "USDT");
+                return (
+                  <p
+                    key={key}
+                    className="row-between"
+                    style={{ padding: "16px 0", borderBottom: i < 2 ? "1px solid var(--brand-line)" : 0, alignItems: "baseline" }}
+                  >
+                    <span style={{ fontWeight: i === 0 ? 600 : 400 }}>{PLANS[key].short}</span>
+                    <span className="big" style={{ fontSize: i === 0 ? "2rem" : "1.5rem" }}>{price || "Price coming soon"}</span>
+                  </p>
+                );
+              })}
+              <p className="small muted">Each plan runs for 30 days.</p>
+            </div>
+          </div>
         </section>
       </div>
     </>
+  );
+}
+
+function Stat({ value, label }) {
+  return (
+    <div className="stack" style={{ gap: 4 }}>
+      <p className="big" style={{ fontSize: "3.5rem" }}>{value}</p>
+      <p className="small muted">{label}</p>
+    </div>
+  );
+}
+
+function Step({ icon, when, title, children }) {
+  return (
+    <li className="card step">
+      <span className="step-icon"><Icon name={icon} size={26} /></span>
+      <div>
+        <p className="small muted">{when}</p>
+        <p style={{ fontWeight: 600, fontSize: "1.25rem" }}>{title}</p>
+        <p className="muted">{children}</p>
+      </div>
+    </li>
   );
 }

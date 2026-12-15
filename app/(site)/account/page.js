@@ -1,87 +1,89 @@
 import Link from "next/link";
 import Notice from "@/components/Notice";
+import SubmitButton from "@/components/SubmitButton";
+import { safeTelegram } from "@/components/Footer";
 import { query } from "@/lib/db";
 import { isActive, requireUser } from "@/lib/auth";
-import { logOut } from "@/lib/actions/auth";
-import { money } from "@/lib/settings";
+import { logOut, setNewPassword } from "@/lib/actions/auth";
+import { getSettings, money } from "@/lib/settings";
+import { PLANS } from "@/lib/plans";
 
 export const metadata = { title: "Your account" };
 export const dynamic = "force-dynamic";
 
-const STATUS = {
-  active: "Active",
-  pending: "Waiting for payment",
-  expired: "Expired",
-  blocked: "Blocked",
-};
+const STATUS = { active: "Active", pending: "No plan yet", expired: "Expired", blocked: "Blocked" };
 
 export default async function AccountPage({ searchParams }) {
   const params = await searchParams;
   const member = await requireUser("/account");
-  const payments = await query(
-    `select id, method, amount, currency, reference, status, created_at
-       from public.payments where user_id = $1
-      order by created_at desc limit 20`,
-    [member.user_id]
-  );
-  const waiting = payments.some((payment) => payment.status === "submitted");
+  const [payments, settings] = await Promise.all([
+    query(
+      `select id, plan, method, amount, currency, reference, status, created_at
+         from public.payments where user_id = $1 order by created_at desc limit 20`,
+      [member.user_id]
+    ),
+    getSettings().catch(() => ({})),
+  ]);
+  const waiting = payments.some((p) => p.status === "submitted");
+  const active = isActive(member);
+  const telegram = safeTelegram(settings.telegram_url);
+  const status = member.role === "admin" ? "Admin" : waiting && !active ? "Waiting for approval" : STATUS[member.status];
 
   return (
-    <div className="wrap section stack">
-      <h1>Your account</h1>
+    <div className="wrap page-top stack-l">
+      <h1 style={{ fontSize: "3.5rem" }}>Your account</h1>
       <Notice params={params} />
-      <div className="grid grid-3">
-        <div className="kpi">
-          <div className="kpi-label">Membership</div>
-          <div className="kpi-value" style={{ fontSize: 24 }}>
-            {member.role === "admin" ? "Admin" : waiting && !isActive(member) ? "Under review" : STATUS[member.status]}
-          </div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Access until</div>
-          <div className="kpi-value" style={{ fontSize: 24 }}>{member.paid_until || "-"}</div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-label">Signed in as</div>
-          <div style={{ fontWeight: 600, wordBreak: "break-all" }}>{member.email}</div>
-        </div>
+      <div className="num" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
+        <div className="card"><p className="small muted">Membership</p><p className="big" style={{ fontSize: "2rem" }}>{status}</p></div>
+        <div className="card"><p className="small muted">Plan</p><p className="big" style={{ fontSize: "2rem" }}>{active ? PLANS[member.plan]?.short || "Both" : "-"}</p></div>
+        <div className="card"><p className="small muted">Access until</p><p className="big" style={{ fontSize: "2rem" }}>{member.role === "admin" ? "-" : member.paid_until || "-"}</p></div>
+        <div className="card"><p className="small muted">Signed in as</p><p style={{ fontWeight: 600, wordBreak: "break-all" }}>{member.email}</p></div>
       </div>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {isActive(member) ? (
-          <Link href="/picks" className="btn btn-green">Today&apos;s picks</Link>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        {active ? (
+          <Link className="btn btn-accent" href="/picks">See today&apos;s picks</Link>
         ) : (
-          <Link href="/join" className="btn btn-gold">Pay to unlock</Link>
+          <Link className="btn btn-accent" href="/plans">Choose a plan</Link>
         )}
-        <Link href="/join" className="btn btn-outline">Extend membership</Link>
-        <Link href="/forgot" className="btn btn-outline">Change password</Link>
-        <form action={logOut}><button className="btn btn-outline" type="submit">Log out</button></form>
+        {active && member.role !== "admin" && <Link className="btn btn-line" href="/plans">Extend your plan</Link>}
+        <form action={logOut}><button className="btn btn-line" type="submit">Log out</button></form>
       </div>
 
-      <h2>Payments</h2>
-      {payments.length ? (
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Date</th><th>Method</th><th className="num">Amount</th><th>Reference</th><th>Status</th></tr></thead>
-            <tbody>
-              {payments.map((payment) => (
-                <tr key={payment.id}>
-                  <td>{new Date(payment.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos" })}</td>
-                  <td>{payment.method === "usdt" ? "USDT" : "Bank"}</td>
-                  <td className="num">{money(payment.amount, payment.currency)}</td>
-                  <td style={{ wordBreak: "break-all" }}>{payment.reference}</td>
-                  <td>
-                    <span className={`tag ${payment.status === "approved" ? "status-won" : payment.status === "rejected" ? "status-lost" : "status-pending"}`}>
-                      {payment.status === "submitted" ? "Under review" : payment.status === "approved" ? "Approved" : "Rejected"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="split" style={{ gap: 32 }}>
+        <div className="stack">
+          <h2 style={{ fontSize: "2.25rem" }}>Payments</h2>
+          {payments.length ? (
+            <div className="table-wrap">
+              <table className="t" style={{ minWidth: 560 }}>
+                <thead><tr><th scope="col">Date</th><th scope="col">Plan</th><th scope="col">Method</th><th scope="col" className="r">Amount</th><th scope="col">Status</th></tr></thead>
+                <tbody>
+                  {payments.map((p) => (
+                    <tr key={p.id}>
+                      <td>{new Date(p.created_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos" })}</td>
+                      <td>{PLANS[p.plan]?.short || p.plan}</td>
+                      <td>{p.method === "usdt" ? "USDT" : "Bank"}</td>
+                      <td className="r">{money(p.amount, p.currency)}</td>
+                      <td>{p.status === "submitted" ? "Waiting for approval" : p.status === "approved" ? "Approved" : "Not confirmed"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty"><p className="muted">No payments yet.</p></div>
+          )}
+          {telegram && (
+            <p>Problem with a payment? <a href={telegram} target="_blank" rel="noopener noreferrer"><strong>Message us on Telegram</strong></a></p>
+          )}
         </div>
-      ) : (
-        <p className="muted">No payments yet.</p>
-      )}
+        <form action={setNewPassword} className="card form-stack">
+          <h2 style={{ fontSize: "2rem" }}>Change password</h2>
+          <input type="hidden" name="from" value="account" />
+          <label className="field">New password<input type="password" name="password" autoComplete="new-password" minLength={8} required /></label>
+          <label className="field">Confirm new password<input type="password" name="confirm" autoComplete="new-password" minLength={8} required /></label>
+          <SubmitButton pending="Saving…">Save new password</SubmitButton>
+        </form>
+      </section>
     </div>
   );
 }

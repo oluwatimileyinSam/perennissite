@@ -1,0 +1,22 @@
+/* Perennis Fons Holdings. Ratios: green #0F3C35 on cream #F7F1E5 10.87, gold #CAA24B on green 5.11, white on green 12.22, #4F5F59 on cream 6.00. */
+.co { background: #f7f1e5; color: #17221f; min-height: 100vh; }
+.co h1, .co h2, .co h3 { font-family: var(--font-serif), Georgia, serif; font-weight: 600; color: #0f3c35; line-height: 1.1; margin: 0; text-wrap: balance; }
+.co .muted { color: #4f5f59; }
+.co .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.co .stack { display: flex; flex-direction: column; gap: 16px; }
+.co .section { padding: 64px 24px; }
+.co .grid { display: grid; gap: 16px; }
+.co .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.co .card { background: #fffdf8; border-radius: 14px; padding: 28px; text-decoration: none; color: inherit; }
+.co a.card:hover h3 { text-decoration: underline; }
+.co .pick { font-weight: 600; color: #0f3c35; }
+.co .eyebrow { color: #caa24b; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.3em; }
+.co .company-hero { background: #0f3c35; color: #fff; padding: 96px 0 80px; text-align: center; }
+.co .company-hero h1 { color: #fff; font-size: clamp(2.5rem, 7vw, 4.5rem); letter-spacing: 0.08em; }
+.co .company-hero .latin { font-family: var(--font-serif), serif; font-style: italic; color: #caa24b; font-size: 1.375rem; }
+.co .site-footer { background: #0c302a; color: #d9e5e0; }
+.co .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding: 40px 24px; }
+.co .footer-company { font-family: var(--font-serif), serif; font-size: 1.5rem; color: #fff; letter-spacing: 0.1em; }
+.co .footer-sub { color: #caa24b; font-size: 0.875rem; letter-spacing: 0.3em; }
+.co .footer-latin { font-family: var(--font-serif), serif; font-style: italic; color: #caa24b; }
+.co :focus-visible { outline: 3px solid #caa24b; outline-offset: 2px; }

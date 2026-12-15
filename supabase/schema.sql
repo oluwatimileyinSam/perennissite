@@ -47,7 +47,8 @@ insert into public.site_settings (key, value) values
   ('usdt_address', ''),
   ('bank_name', ''),
   ('account_name', 'Perennis Fons Holdings Limited'),
-  ('account_number', '')
+  ('account_number', ''),
+  ('results_start_date', '')
 on conflict (key) do nothing;
 
 -- The bot creates booking_codes itself; create it here too so the site
@@ -64,6 +65,37 @@ create table if not exists public.booking_codes (
 );
 create index if not exists ix_booking_codes_prediction_date on public.booking_codes (prediction_date);
 create index if not exists ix_booking_codes_board_type on public.booking_codes (board_type);
+
+-- 1b. Version 2: plans, payment receipts, login protection -------------
+
+alter table public.members add column if not exists plan text not null default 'both';
+alter table public.payments add column if not exists plan text not null default 'both';
+alter table public.payments add column if not exists proof_path text;
+alter table public.payments alter column reference set default '';
+
+create table if not exists public.auth_attempts (
+  id       bigserial primary key,
+  kind     text not null,          -- login_failed | reset | signup
+  email    text not null default '',
+  address  text not null default '',
+  at       timestamptz not null default now()
+);
+create index if not exists auth_attempts_lookup on public.auth_attempts (kind, at);
+-- Old attempts are not needed: clear anything older than a day.
+delete from public.auth_attempts where at < now() - interval '1 day';
+
+insert into public.site_settings (key, value) values
+  ('price_ngn_both', ''), ('price_usdt_both', ''),
+  ('price_ngn_football', ''), ('price_usdt_football', ''),
+  ('price_ngn_basketball', ''), ('price_usdt_basketball', ''),
+  ('telegram_url', ''), ('results_start_date', '')
+on conflict (key) do nothing;
+
+-- Private storage for proof-of-payment receipts (images and PDFs, 5 MB).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('payment-proofs', 'payment-proofs', false, 5242880,
+        array['image/jpeg', 'image/png', 'application/pdf'])
+on conflict (id) do nothing;
 
 -- 2. Lock everything away from the public API ---------------------------
 -- The site's anon key is public (it sits in every visitor's browser).

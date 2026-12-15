@@ -23,8 +23,7 @@ export default function CompanyPage() {
       <main className="wrap section stack">
         <section className="grid grid-2" style={{ alignItems: "center" }}>
           <div>
-            <div className="eyebrow">Who we are</div>
-            <h2>A holding company built to grow many businesses from one source.</h2>
+                        <h2>A holding company built to grow many businesses from one source.</h2>
           </div>
           <p className="muted" style={{ fontSize: 18 }}>
             Perennis Fons Holdings Limited is a Nigerian holding company. We build and run businesses
@@ -33,7 +32,7 @@ export default function CompanyPage() {
         </section>
 
         <section className="stack">
-          <div className="eyebrow">Our businesses</div>
+          <h2>Our businesses</h2>
           <div className="grid grid-2">
             <a href={PREDICT_URL} className="card stack" style={{ borderTop: "4px solid var(--gold)" }}>
               <h3>Perennis Prediction</h3>
