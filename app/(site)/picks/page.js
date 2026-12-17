@@ -42,6 +42,8 @@ export default async function PicksPage({ searchParams }) {
   if (sort === "chance") daily = [...daily].sort((a, b) => b.probability - a.probability);
   if (sort === "odds") daily = [...daily].sort((a, b) => (b.odds || 0) - (a.odds || 0));
   const boards = data.boards.filter((board) => board.legs.length >= 2);
+  const codeBoards = [...boards, ...(data.dailyBoard?.legs.length >= 2 ? [data.dailyBoard] : [])];
+  const missingCodes = codeBoards.some((board) => Math.max(0, ...board.codes.map((c) => c.legs)) < board.legs.length);
   const avg = data.daily.length ? data.daily.reduce((s, r) => s + r.probability, 0) / data.daily.length : null;
   const first = data.daily[0]?.kickoff_utc;
   const early = day.shift > 0;
@@ -132,8 +134,11 @@ export default async function PicksPage({ searchParams }) {
                 </form>
               )}
             </div>
+            {!early && missingCodes && (
+              <CodeBooker sport={sport} quiet={codeBoards.every((board) => board.codes.length > 0)} />
+            )}
             {daily.length ? (
-              <PickTable picks={daily} />
+              <PickTable picks={daily} board={market || sort !== "time" ? null : data.dailyBoard} />
             ) : (
               <div className="empty">
                 <p className="muted">
@@ -159,9 +164,7 @@ export default async function PicksPage({ searchParams }) {
                   nearest line that is the same bet or easier, never harder. Their prices can differ from ours, and a leg they don&apos;t offer is left out of the code.
                 </p>
               </div>
-              {!early && boards.some((board) => Math.max(0, ...board.codes.map((c) => c.legs)) < board.legs.length) && (
-                <CodeBooker sport={sport} quiet={boards.every((board) => board.codes.length > 0)} />
-              )}
+
               {boards.map((board, i) => <SlipTable key={board.key} board={board} accentFirst={i === 0} />)}
             </section>
           )}

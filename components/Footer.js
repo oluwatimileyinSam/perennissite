@@ -41,7 +41,7 @@ export default async function Footer() {
           </div>
         </div>
         <p className="small muted">
-          © {new Date().getFullYear()} Perennis Fons Holdings Limited. <em>Ex uno fonte, multa flumina.</em>
+          © {new Date().getFullYear()} Perennis Fons Holdings Limited. <em>Ex uno fonte, multa flumina.</em> Site version 17 Dec.
         </p>
       </div>
     </footer>

@@ -135,7 +135,7 @@ export function Slip({ board, accentFirst = false }) {
 
 // Picks as the PDF lays them out: a shaded row per match (time, teams,
 // league, form), then the pick row (selection, chance, odds, min).
-export function PickTable({ picks }) {
+export function PickTable({ picks, board }) {
   return (
     <div className="rt-wrap">
       <table className="rt num">
@@ -182,6 +182,9 @@ export function PickTable({ picks }) {
           </tbody>
         ))}
       </table>
+      {board && board.legs.length >= 2 && (
+        <CodeFooter codes={board.codes} count={board.legs.length} note="No booking code for the list yet." />
+      )}
       {picks.some((p) => p.home_form || p.away_form) && (
         <p className="small muted" style={{ padding: "10px 16px 12px", borderTop: "1px solid var(--line)" }}>Dots show each team&apos;s last five results, newest first: green won, red lost.</p>
       )}
@@ -201,8 +204,6 @@ function ladder(legs) {
 export function SlipTable({ board, accentFirst = false }) {
   const legs = [...board.legs].sort((a, b) => b.probability - a.probability);
   const steps = ladder(legs);
-  // One code per slip: the one holding the most legs.
-  const code = board.codes.reduce((best, c) => (!best || c.legs > best.legs ? c : best), null);
   return (
     <section className="slip-t" aria-labelledby={`slip-${board.key}`}>
       <header className="slip-head">
@@ -260,25 +261,34 @@ export function SlipTable({ board, accentFirst = false }) {
           </div>
         ))}
       </dl>
-      <footer className="slip-codes">
-        {code ? (
-          <div className="code-row">
-            <span className="small muted">
-              {code.bookmaker || "SportyBet"} code
-              {code.legs < legs.length ? ` (${code.legs} of the ${legs.length}: ${code.bookmaker || "SportyBet"} doesn't offer the rest)` : ""}
-            </span>
-            <b className="code-value">{code.code}</b>
-            <span className="code-btns">
-              <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
-              <a className={`btn btn-small ${accentFirst ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
-                <Icon name="out" />{code.bookmaker || "SportyBet"}
-              </a>
-            </span>
-          </div>
-        ) : (
-          <p className="small muted">{board.codeNote || "No booking code for this slip yet."}</p>
-        )}
-      </footer>
+      <CodeFooter codes={board.codes} count={legs.length} accent={accentFirst} note={board.codeNote} />
     </section>
+  );
+}
+
+// The booking code for a slip or the picks list: the code holding the most legs.
+export function CodeFooter({ codes = [], count, accent = false, note }) {
+  const code = codes.reduce((best, c) => (!best || c.legs > best.legs ? c : best), null);
+  const bookmaker = code?.bookmaker || "SportyBet";
+  return (
+    <footer className="slip-codes">
+      {code ? (
+        <div className="code-row">
+          <span className="small muted">
+            {bookmaker} code
+            {code.legs < count ? ` (${code.legs} of the ${count}: ${bookmaker} doesn't offer the rest)` : ""}
+          </span>
+          <b className="code-value">{code.code}</b>
+          <span className="code-btns">
+            <CopyButton text={code.code} label="Copy" className="btn btn-line btn-small" />
+            <a className={`btn btn-small ${accent ? "btn-accent" : "btn-line"}`} href={code.url} target="_blank" rel="noopener noreferrer">
+              <Icon name="out" />{bookmaker}
+            </a>
+          </span>
+        </div>
+      ) : (
+        <p className="small muted">{note || "No booking code yet."}</p>
+      )}
+    </footer>
   );
 }
