@@ -154,6 +154,32 @@ export default async function PicksPage({ searchParams }) {
             )}
           </section>
 
+          {sport === "football" && !market && data.bestValue?.length > 0 && (
+            <section className="stack" aria-labelledby="best-value">
+              <div>
+                <h2 id="best-value">Best value bets</h2>
+                <p className="small muted measure">
+                  The picks above where our chance beats the price by the most. These make money over time.
+                  A high chance alone does not.
+                </p>
+              </div>
+              <PickTable picks={data.bestValue} board={null} />
+            </section>
+          )}
+
+          {sport === "football" && !market && data.valuePicks?.length > 0 && (
+            <section className="stack" aria-labelledby="value-picks">
+              <div>
+                <h2 id="value-picks">Value picks (bigger odds)</h2>
+                <p className="small muted measure">
+                  Picks under 70% where the price is well above our chance, from odds of 1.40 up, best value first.
+                  They lose more often than the picks above, so stake less on them. Each win pays more. Play them as singles.
+                </p>
+              </div>
+              <PickTable picks={data.valuePicks} board={null} />
+            </section>
+          )}
+
           {boards.length > 0 && (
             <section className="stack" aria-labelledby="slips">
               <div>
